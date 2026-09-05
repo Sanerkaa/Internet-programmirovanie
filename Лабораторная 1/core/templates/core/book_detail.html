@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'book_list' %}">← Назад к каталогу</a></p>
+
+<h1>{{ book.title }}</h1>
+
+<dl class="card">
+    <dt>Автор</dt><dd>{{ book.author }}</dd>
+    <dt>Год издания</dt><dd>{{ book.year }}</dd>
+    <dt>Жанр</dt><dd>{{ book.genre|default:"не указан" }}</dd>
+    <dt>Наличие</dt>
+    <dd>
+        {% if book.is_available %}
+            <span class="badge badge--ok">В наличии</span>
+        {% else %}
+            <span class="badge badge--no">Выдана читателю</span>
+        {% endif %}
+    </dd>
+    <dt>ID записи</dt><dd>{{ book.pk }}</dd>
+</dl>
+{% endblock %}

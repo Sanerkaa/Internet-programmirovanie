@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+
+{% block title %}Добавить книгу{% endblock %}
+
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'book_list' %}">← Назад к каталогу</a></p>
+
+<h1>Добавить книгу</h1>
+
+<form class="card form" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+</form>
+{% endblock %}

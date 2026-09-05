@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+
+{% block title %}Каталог книг{% endblock %}
+
+{% block content %}
+<h1>Каталог книг</h1>
+
+<form class="search" method="get" action="">
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию…">
+    <button type="submit">Найти</button>
+    {% if query %}<a class="reset" href="{% url 'book_list' %}">Сбросить</a>{% endif %}
+</form>
+
+{% if books %}
+<table class="grid">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Автор</th>
+            <th>Год</th>
+            <th>Жанр</th>
+            <th>Статус</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.year }}</td>
+            <td>{{ book.genre|default:"—" }}</td>
+            <td>
+                {% if book.is_available %}
+                    <span class="badge badge--ok">В наличии</span>
+                {% else %}
+                    <span class="badge badge--no">Выдана</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p class="muted">Всего книг: {{ books|length }}</p>
+{% else %}
+<p class="muted">Книги не найдены. <a href="{% url 'book_create' %}">Добавить первую</a>.</p>
+{% endif %}
+{% endblock %}

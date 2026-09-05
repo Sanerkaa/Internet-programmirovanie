@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Библиотека{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="{% url 'book_list' %}">📚 Библиотека</a>
+        <nav>
+            <a href="{% url 'book_list' %}">Каталог</a>
+            <a href="{% url 'book_create' %}">Добавить книгу</a>
+            <a href="/admin/">Админ-панель</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        Лабораторная работа №1 «Знакомство с Django» · вариант 1 «Библиотека» · НГУЭУ «НИНХ»
+    </footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+[
+  {
+    "model": "core.book",
+    "pk": 1,
+    "fields": {
+      "title": "Преступление и наказание",
+      "author": "Фёдор Достоевский",
+      "year": 1866,
+      "genre": "Роман",
+      "is_available": true
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 2,
+    "fields": {
+      "title": "Мастер и Маргарита",
+      "author": "Михаил Булгаков",
+      "year": 1967,
+      "genre": "Роман",
+      "is_available": true
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 3,
+    "fields": {
+      "title": "Война и мир",
+      "author": "Лев Толстой",
+      "year": 1869,
+      "genre": "Роман-эпопея",
+      "is_available": false
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 4,
+    "fields": {
+      "title": "Собачье сердце",
+      "author": "Михаил Булгаков",
+      "year": 1987,
+      "genre": "Повесть",
+      "is_available": true
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 5,
+    "fields": {
+      "title": "Двенадцать стульев",
+      "author": "Ильф и Петров",
+      "year": 1928,
+      "genre": "Сатира",
+      "is_available": true
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 6,
+    "fields": {
+      "title": "Отцы и дети",
+      "author": "Иван Тургенев",
+      "year": 1862,
+      "genre": "Роман",
+      "is_available": false
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 7,
+    "fields": {
+      "title": "Чистый код",
+      "author": "Роберт Мартин",
+      "year": 2008,
+      "genre": "Программирование",
+      "is_available": true
+    }
+  },
+  {
+    "model": "core.book",
+    "pk": 8,
+    "fields": {
+      "title": "Изучаем Python",
+      "author": "Марк Лутц",
+      "year": 2019,
+      "genre": "Программирование",
+      "is_available": true
+    }
+  }
+]
