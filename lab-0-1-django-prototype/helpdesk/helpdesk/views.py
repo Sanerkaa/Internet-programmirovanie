@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -24,7 +25,23 @@ def hello(request):
 @login_required
 def ticket_list(request):
     tickets = visible_tickets(request.user).order_by("-created_at")
-    return render(request, "helpdesk/ticket_list.html", {"tickets": tickets})
+    status = request.GET.get("status", "")
+    query = request.GET.get("q", "").strip()
+    if status:
+        tickets = tickets.filter(status=status)
+    if query:
+        tickets = tickets.filter(
+            Q(title__icontains=query)
+            | Q(author__icontains=query)
+            | Q(description__icontains=query)
+        )
+    context = {
+        "tickets": tickets,
+        "statuses": Ticket.Status.choices,
+        "status": status,
+        "query": query,
+    }
+    return render(request, "helpdesk/ticket_list.html", context)
 
 
 @login_required

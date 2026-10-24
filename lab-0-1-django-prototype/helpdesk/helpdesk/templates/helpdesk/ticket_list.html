@@ -7,6 +7,23 @@
     <h1 class="h3 mb-0">Заявки</h1>
     <a class="btn btn-primary" href="{% url 'ticket_create' %}">Новая заявка</a>
   </div>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input class="form-control" type="search" name="q" value="{{ query }}"
+             placeholder="Поиск по теме, автору, описанию">
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" name="status">
+        <option value="">Все статусы</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-outline-secondary w-100" type="submit">Найти</button>
+    </div>
+  </form>
   <p class="text-muted">Найдено заявок: {{ tickets|length }}</p>
   <table class="table table-hover">
     <thead>
