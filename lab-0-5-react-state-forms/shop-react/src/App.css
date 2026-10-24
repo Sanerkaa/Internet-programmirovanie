@@ -47,6 +47,20 @@ main {
   font-weight: bold;
 }
 
+.card-old-price {
+  margin-top: -8px;
+  color: #656d76;
+}
+
+.card-discount {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #cf222e;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
 .card-stock.out {
   color: #cf222e;
 }
