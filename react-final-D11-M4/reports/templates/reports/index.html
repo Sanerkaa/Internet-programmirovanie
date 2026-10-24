@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Отчёты — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <h1 class="h3 mb-0">Отчёт по продажам</h1>
+    <form method="get" class="d-flex flex-wrap align-items-end gap-2" novalidate>
+      <div>
+        <label class="form-label small mb-1" for="{{ form.date_from.id_for_label }}">С</label>
+        {{ form.date_from }}
+      </div>
+      <div>
+        <label class="form-label small mb-1" for="{{ form.date_to.id_for_label }}">По</label>
+        {{ form.date_to }}
+      </div>
+      <button class="btn btn-sm btn-dark" type="submit">Показать</button>
+      {% if form.is_valid %}
+        <a class="btn btn-sm btn-outline-success" href="{% querystring export='csv' %}">Скачать CSV</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+  {% for field in form %}{% for error in field.errors %}
+    <div class="alert alert-danger">{{ field.label }}: {{ error }}</div>
+  {% endfor %}{% endfor %}
+
+  {% if form.is_valid %}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="text-muted small">Выручка за период</div>
+          <div class="price">{{ totals.revenue|default:0|floatformat:"-2g" }} ₽</div>
+        </div></div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="text-muted small">Заказов (без отменённых)</div>
+          <div class="price">{{ totals.orders }}</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h2 class="h5">Выручка по дням</h2>
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Дата</th><th>Заказов</th><th>Выручка</th><th style="width: 35%"></th></tr></thead>
+          <tbody>
+            {% for row in revenue_by_day %}
+              <tr>
+                <td>{{ row.day|date:"d.m.Y" }}</td>
+                <td>{{ row.orders }}</td>
+                <td class="text-nowrap">{{ row.revenue|floatformat:"-2g" }} ₽</td>
+                <td><div class="report-bar" style="width: {{ row.percent }}%"></div></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">Продаж за период нет.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="col-lg-5">
+        <h2 class="h5">Заказы по статусам</h2>
+        <table class="table table-sm">
+          <tbody>
+            {% for label, count in orders_by_status %}
+              <tr><td>{{ label }}</td><td class="text-end">{{ count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="h5 mt-3">Топ-10 запчастей по выручке</h2>
+    <table class="table table-sm">
+      <thead><tr><th>#</th><th>Артикул</th><th>Запчасть</th><th>Продано, шт.</th><th>Выручка</th></tr></thead>
+      <tbody>
+        {% for row in top_parts %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="article">{{ row.part__article }}</td>
+            <td>{{ row.part__name }}</td>
+            <td>{{ row.quantity }}</td>
+            <td class="text-nowrap">{{ row.revenue|floatformat:"-2g" }} ₽</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">Продаж за период нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock %}
