@@ -1,7 +1,10 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import TicketForm
 from .models import Ticket
 
 
@@ -26,4 +29,46 @@ def ticket_list(request):
 @login_required
 def ticket_detail(request, pk):
     ticket = get_object_or_404(visible_tickets(request.user), pk=pk)
-    return render(request, "helpdesk/ticket_detail.html", {"ticket": ticket})
+    context = {
+        "ticket": ticket,
+        "can_edit": ticket.can_be_edited_by(request.user),
+    }
+    return render(request, "helpdesk/ticket_detail.html", context)
+
+
+@login_required
+def ticket_create(request):
+    if request.method == "POST":
+        form = TicketForm(request.POST)
+        if form.is_valid():
+            ticket = form.save(commit=False)
+            ticket.created_by = request.user
+            ticket.save()
+            messages.success(request, f"Заявка №{ticket.pk} зарегистрирована.")
+            return redirect(ticket)
+    else:
+        user = request.user
+        form = TicketForm(initial={"author": user.get_full_name() or user.username})
+    return render(
+        request, "helpdesk/ticket_form.html", {"form": form, "page_title": "Новая заявка"}
+    )
+
+
+@login_required
+def ticket_update(request, pk):
+    ticket = get_object_or_404(visible_tickets(request.user), pk=pk)
+    if not ticket.can_be_edited_by(request.user):
+        raise PermissionDenied
+    if request.method == "POST":
+        form = TicketForm(request.POST, instance=ticket)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Изменения сохранены.")
+            return redirect(ticket)
+    else:
+        form = TicketForm(instance=ticket)
+    return render(
+        request,
+        "helpdesk/ticket_form.html",
+        {"form": form, "page_title": f"Заявка №{ticket.pk}: редактирование"},
+    )

@@ -28,6 +28,9 @@
       </dl>
       <h2 class="h5">Описание</h2>
       <p>{{ ticket.description|linebreaksbr|default:"—" }}</p>
+      {% if can_edit %}
+        <a class="btn btn-outline-primary" href="{% url 'ticket_update' ticket.pk %}">Редактировать</a>
+      {% endif %}
     </div>
   </div>
 {% endblock %}

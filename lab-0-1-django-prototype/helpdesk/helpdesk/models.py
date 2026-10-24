@@ -71,3 +71,9 @@ class Ticket(models.Model):
 
     def get_absolute_url(self):
         return reverse("ticket_detail", args=[self.pk])
+
+    def can_be_edited_by(self, user):
+        """ИТ-отдел правит любые заявки, автор — только свои и только новые."""
+        if user.has_perm("helpdesk.change_ticket"):
+            return True
+        return self.created_by == user and self.status == self.Status.NEW
