@@ -1,0 +1,39 @@
+.bg-autoparts {
+  background: #1d2a3a;
+}
+
+.part-card img {
+  height: 170px;
+  object-fit: contain;
+  background: #f8f9fa;
+}
+
+.part-photo {
+  max-height: 380px;
+  object-fit: contain;
+  background: #f8f9fa;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.article {
+  font-family: ui-monospace, Consolas, monospace;
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.car-filter {
+  background: #f1f4f8;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.report-bar {
+  height: 10px;
+  background: #f0a500;
+  border-radius: 4px;
+}
