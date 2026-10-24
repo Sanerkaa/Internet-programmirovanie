@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth import get_user_model
 
 from .models import Ticket
 
@@ -35,3 +36,17 @@ class TicketForm(BootstrapFormMixin, forms.ModelForm):
         if len(title) < 5:
             raise forms.ValidationError("Сформулируйте тему хотя бы в 5 символов.")
         return title
+
+
+class TicketProcessForm(BootstrapFormMixin, forms.ModelForm):
+    """Форма ИТ-отдела: статус и исполнитель."""
+
+    class Meta:
+        model = Ticket
+        fields = ["status", "assignee"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        assignee = self.fields["assignee"]
+        assignee.queryset = get_user_model().objects.filter(groups__name="ИТ-отдел")
+        assignee.empty_label = "— не назначен —"

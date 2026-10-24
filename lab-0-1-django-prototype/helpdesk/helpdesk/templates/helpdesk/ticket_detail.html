@@ -32,5 +32,19 @@
         <a class="btn btn-outline-primary" href="{% url 'ticket_update' ticket.pk %}">Редактировать</a>
       {% endif %}
     </div>
+    {% if process_form %}
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-header">Обработка заявки</div>
+          <div class="card-body">
+            <form method="post" action="{% url 'ticket_process' ticket.pk %}">
+              {% csrf_token %}
+              {% include "helpdesk/_form_fields.html" with form=process_form %}
+              <button class="btn btn-success" type="submit">Применить</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}
