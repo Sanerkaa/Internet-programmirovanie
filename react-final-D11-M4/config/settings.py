@@ -68,6 +68,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 "catalog.context_processors.categories",
+                "cart.context_processors.cart",
+                "reports.context_processors.reports",
             ],
         },
     },
@@ -136,3 +138,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "catalog:part_list"
+LOGOUT_REDIRECT_URL = "catalog:part_list"
