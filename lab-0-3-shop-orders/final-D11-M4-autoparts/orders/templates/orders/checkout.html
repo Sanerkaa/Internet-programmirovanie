@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">Оформление заказа</h1>
+  {% if incompatible %}
+    <div class="alert alert-warning">
+      <strong>Проверьте совместимость.</strong>
+      Эти запчасти не подходят ни к одному автомобилю из вашего гаража:
+      <ul class="mb-0">
+        {% for part in incompatible %}
+          <li><a href="{{ part.get_absolute_url }}">{{ part.name }}</a> ({{ part.article }})</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% elif not has_garage %}
+    <div class="alert alert-info">
+      Добавьте автомобиль в <a href="{% url 'garage:list' %}">гараж</a> — мы проверим, подходят ли к нему запчасти.
+    </div>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-md-7">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "_form_fields.html" %}
+        <button class="btn btn-success" type="submit">Подтвердить заказ</button>
+        <a class="btn btn-link" href="{% url 'cart:detail' %}">Вернуться в корзину</a>
+      </form>
+    </div>
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header">Ваш заказ</div>
+        <ul class="list-group list-group-flush">
+          {% for line in lines %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ line.part.name }} × {{ line.quantity }}</span>
+              <span class="text-nowrap">{{ line.total|floatformat:"-2g" }} ₽</span>
+            </li>
+          {% endfor %}
+          <li class="list-group-item d-flex justify-content-between fw-bold">
+            <span>Итого</span>
+            <span class="text-nowrap">{{ total|floatformat:"-2g" }} ₽</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}
