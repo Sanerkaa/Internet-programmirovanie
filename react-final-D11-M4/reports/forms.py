@@ -5,10 +5,13 @@ from django.utils import timezone
 
 DEFAULT_PERIOD_DAYS = 30
 
+# <input type="date"> понимает только формат ГГГГ-ММ-ДД, а не локальный дд.мм.гггг
+DATE_WIDGET = forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+
 
 class PeriodForm(forms.Form):
-    date_from = forms.DateField(label="С", widget=forms.DateInput(attrs={"type": "date"}))
-    date_to = forms.DateField(label="По", widget=forms.DateInput(attrs={"type": "date"}))
+    date_from = forms.DateField(label="С", widget=DATE_WIDGET)
+    date_to = forms.DateField(label="По", widget=DATE_WIDGET)
 
     def __init__(self, data=None):
         today = timezone.localdate()
