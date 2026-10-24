@@ -5,4 +5,8 @@ export const products = [
   { id: 4, title: 'Клавиатура механическая', category: 'Периферия', price: 5490, stock: 7 },
   { id: 5, title: 'SSD 1 ТБ NVMe', category: 'Комплектующие', price: 8990, stock: 2 },
   { id: 6, title: 'Веб-камера Full HD', category: 'Периферия', price: 3190, stock: 11 },
+  { id: 7, title: 'Wi-Fi роутер двухдиапазонный', category: 'Сетевое оборудование', price: 3990, stock: 9 },
+  { id: 8, title: 'Коммутатор 8 портов 1 Гбит/с', category: 'Сетевое оборудование', price: 2490, stock: 0 },
+  { id: 9, title: 'Оперативная память 16 ГБ DDR5', category: 'Комплектующие', price: 4790, stock: 14 },
+  { id: 10, title: 'Наушники с микрофоном', category: 'Периферия', price: 2290, stock: 6 },
 ]
