@@ -79,7 +79,7 @@ erDiagram
 Нужен Python 3.12+. Команды для Windows (PowerShell); на Linux/macOS — `python3 -m venv venv` и `source venv/bin/activate`.
 
 ```powershell
-git clone <адрес репозитория> autoparts
+git clone https://github.com/Sanerkaa/autodetal.git autoparts
 cd autoparts
 py -m venv venv
 venv\Scripts\Activate.ps1
