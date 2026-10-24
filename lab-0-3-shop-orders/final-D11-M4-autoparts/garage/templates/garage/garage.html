@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Мой гараж — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">Мой гараж</h1>
+  <div class="row g-4">
+    <div class="col-md-7">
+      <table class="table align-middle">
+        <thead><tr><th>Автомобиль</th><th>Год</th><th></th></tr></thead>
+        <tbody>
+          {% for car in cars %}
+            <tr>
+              <td>{{ car.car_model.make }} {{ car.car_model.name }}</td>
+              <td>{{ car.year }}</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-dark"
+                   href="{% url 'catalog:part_list' %}?model={{ car.car_model_id }}&amp;year={{ car.year }}">Подобрать запчасти</a>
+                <form class="d-inline" method="post" action="{% url 'garage:remove' car.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-link text-danger" type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted">В гараже пока нет автомобилей.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-header">Добавить автомобиль</div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "_form_fields.html" %}
+            <button class="btn btn-dark" type="submit">Добавить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
