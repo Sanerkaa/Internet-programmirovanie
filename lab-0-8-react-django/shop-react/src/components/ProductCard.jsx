@@ -15,6 +15,14 @@ function ProductCard({ product }) {
       <span className="card-category">{product.category}</span>
       <h2>{product.title}</h2>
       <p className="card-price">{priceFormat.format(product.price)}</p>
+      {product.oldPrice && (
+        <p className="card-old-price">
+          <s>{priceFormat.format(product.oldPrice)}</s>{' '}
+          <span className="card-discount">
+            −{Math.round((1 - product.price / product.oldPrice) * 100)}%
+          </span>
+        </p>
+      )}
       {product.stock > 0 ? (
         <p className="card-stock">Осталось: {available} шт.</p>
       ) : (
