@@ -1,3 +1,4 @@
+import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import ProductList from './components/ProductList.jsx'
 import { products } from './data/products.js'
@@ -10,6 +11,7 @@ function App() {
       <main>
         <ProductList products={products} />
       </main>
+      <Footer shopName="ТехноМаркет" year={new Date().getFullYear()} />
     </>
   )
 }
