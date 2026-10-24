@@ -6,6 +6,8 @@ import './App.css'
 
 function App() {
   const inStockCount = products.filter((product) => product.stock > 0).length
+  // toSorted возвращает новый массив; sort переставил бы элементы общего массива из products.js
+  const sortedProducts = products.toSorted((a, b) => a.price - b.price)
 
   return (
     <>
@@ -15,7 +17,7 @@ function App() {
         inStockCount={inStockCount}
       />
       <main>
-        <ProductList products={products} />
+        <ProductList products={sortedProducts} />
       </main>
       <Footer shopName="ТехноМаркет" year={new Date().getFullYear()} />
     </>
