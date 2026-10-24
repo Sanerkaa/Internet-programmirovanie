@@ -91,7 +91,8 @@ python manage.py runserver
 
 Открыть http://127.0.0.1:8000/.
 
-`seed_demo` создаёт 6 категорий, 10 производителей, 7 моделей автомобилей, 24 запчасти с картинками,
+`seed_demo` создаёт 6 категорий, 10 производителей, 7 моделей автомобилей, 24 запчасти с фотографиями
+(берутся из `catalog/management/commands/seed_photos/`),
 группу «Менеджеры» с правами, демо-пользователей и 6 демо-заказов за последние 25 дней (для отчётов).
 Повторный запуск дублей не создаёт.
 
@@ -102,6 +103,37 @@ python manage.py runserver
 | `buyer` | `Buyer-2026` | покупатель, в гараже Lada Vesta 2019, есть история заказов |
 | `manager` | `Manager-2026` | менеджер: admin panel (заказы, запчасти) и `/reports/` |
 | `admin` | `Admin-2026` | администратор |
+
+### Фотографии запчастей
+
+Реальные фото со свободными лицензиями с Wikimedia Commons и Flickr (CC0, Public domain, CC BY, CC BY-SA).
+
+| Запчасть | Автор | Лицензия | Ссылка |
+|---|---|---|---|
+| Колодки тормозные передние (BP-8450) | selkovjr | CC BY 2.0 | [источник](https://www.flickr.com/photos/14192663@N07/4651876562) |
+| Колодки тормозные передние (BP-1022) | A7N8X | CC BY-SA 3.0 | [источник](https://commons.wikimedia.org/wiki/File:Brake_pad.jpg) |
+| Диск тормозной передний (BD-7070) | Atharv Chandel | CC BY 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Ventilated_2-Piece_Floating_Disc_Curved_Drilled_%26_Slotted_Brake_Rotor.jpg) |
+| Диск тормозной передний (BD-6120) | Atharv Chandel | CC BY 4.0 | [источник](https://commons.wikimedia.org/wiki/File:CAD_Model_of_Disc_Brake.jpg) |
+| Тормозная жидкость DOT 4 (BF-DOT4) | Alf van Beem | CC0 | [источник](https://commons.wikimedia.org/wiki/File:Delco_brake_fluid_can_pic1.JPG) |
+| Фильтр масляный (W-712/75) | Schumi4ever | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Bosch_Oil_Filter.JPG) |
+| Фильтр масляный (W-811/80) | Beemwej | CC BY-SA 3.0 | [источник](https://commons.wikimedia.org/wiki/File:Wk%C5%82ad_filtra_PL.JPG) |
+| Фильтр воздушный (C-26003) | Newone | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:NewOne_-_Air_filtration_paper_003.jpg) |
+| Фильтр воздушный (C-27009) | Dinkun Chen | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Panasonic_AIR_PURIFIER_FILTER_FOR_Panasonic_F-ZXFP35C,_F-ZXFP35X,_F-ZXFP35W_AIR_PURIFIER_(2).jpg) |
+| Фильтр салона угольный (CUK-2450) | Qurren | CC BY-SA 3.0 | [источник](https://commons.wikimedia.org/wiki/File:Autobacs_Pro_Air_conditioner_filter_H-0001.jpg) |
+| Свечи зажигания (NGK-BKR6E) | Slcreza | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Spark_Plug_20180205_110413.jpg) |
+| Свечи зажигания иридиевые (NGK-ILKAR7) | NGK SPARKPLUG | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:SparkPlug_ILZKBR7A.jpg) |
+| Ремень ГРМ (LO-21126) | Riccardo Nicola | Public domain | [источник](https://commons.wikimedia.org/wiki/File:Cinghia_distribuzione.JPG) |
+| Помпа водяная (WP-0311) | Maly LOLek | CC BY-SA 3.0 | [источник](https://commons.wikimedia.org/wiki/File:Pompa_wody2.jpg) |
+| Амортизатор передний (SA-3150) | Dietmar Rabich | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Wiesmann_Sports_Cars,_Wiesmann_Spyder_Concept_--_2018_--_9574.jpg) |
+| Амортизатор задний (SA-4410) | R. Henrik Nilsson | CC BY 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Shock_absorber_demonstration_example_SDVN_12_50_0_0_N_by_Forkardt_Gefttech_GmbH_Ekarth_Germany.jpg) |
+| Стойка стабилизатора (LF-3762) | Mike Peel | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:At_Tenerife_2023_1602.jpg) |
+| Шаровая опора (LF-7701) | Hardcast65 | CC BY 2.0 | [источник](https://www.flickr.com/photos/66958833@N05/6674055343) |
+| Аккумулятор 60 А·ч (VA-D59) | Rombat france | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Batterie_TUNDRA_EFB.jpg) |
+| Лампа H7 (BO-H7) | Polizei2 | CC BY 2.0 | [источник](https://www.flickr.com/photos/48073874@N06/4980797415) |
+| Щётка стеклоочистителя (BO-AR600) | Jacek Rużyczka | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Used_Michelin_8019_windshield_wiper_blade_tip.jpg) |
+| Генератор 120 А (LO-GEN120) | Shixart1985 | CC BY 2.0 | [источник](https://commons.wikimedia.org/wiki/File:Car_alternator_on_a_workbench_surrounded_by_various_auto_parts_in_a_garage_setting.jpg) |
+| Масло моторное 5W-40 (LU-5W40) | Myke2020 | Public domain | [источник](https://commons.wikimedia.org/wiki/File:Petro-canada_oil_bottle_products_7355.jpg) |
+| Антифриз G12 (LU-G12) | Robineero | CC BY-SA 4.0 | [источник](https://commons.wikimedia.org/wiki/File:Robert-laursoo-m-cTm7EWlGI-unsplash.jpg) |
 
 ### Проверки
 

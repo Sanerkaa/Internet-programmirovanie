@@ -1,26 +1,28 @@
-import io
 from datetime import timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from django.contrib.auth.models import Group, Permission
-from django.core.files.base import ContentFile
+from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
 from catalog.models import CarMake, CarModel, Category, Manufacturer, Part
 from garage.models import GarageCar
 from orders.models import Order, OrderItem
 
+# фото запчастей со свободными лицензиями, авторы перечислены в README
+PHOTOS_DIR = Path(__file__).resolve().parent / "seed_photos"
+
 CATEGORIES = {
-    "brakes": ("Тормозная система", (200, 60, 50)),
-    "filters": ("Фильтры", (40, 120, 200)),
-    "engine": ("Двигатель", (90, 90, 100)),
-    "suspension": ("Подвеска", (60, 150, 90)),
-    "electric": ("Электрика", (230, 170, 20)),
-    "oils": ("Масла и жидкости", (150, 90, 30)),
+    "brakes": "Тормозная система",
+    "filters": "Фильтры",
+    "engine": "Двигатель",
+    "suspension": "Подвеска",
+    "electric": "Электрика",
+    "oils": "Масла и жидкости",
 }
 
 MANUFACTURERS = {
@@ -98,29 +100,13 @@ DEMO_ORDERS = [
 ]
 
 
-def draw_part_image(part, color):
-    """Рисует простую картинку-карточку запчасти: цветная плашка, артикул и производитель."""
-    image = Image.new("RGB", (600, 400), (248, 249, 250))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle([40, 40, 560, 360], 24, fill=color)
-    draw.ellipse([230, 80, 370, 220], outline="white", width=14)
-    draw.ellipse([280, 130, 320, 170], fill="white")
-    font = ImageFont.load_default(size=40)
-    small = ImageFont.load_default(size=26)
-    draw.text((300, 265), part.article, fill="white", font=font, anchor="mm")
-    draw.text((300, 315), part.manufacturer.name, fill="white", font=small, anchor="mm")
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return ContentFile(buffer.getvalue(), name=f"{part.slug}.png")
-
-
 class Command(BaseCommand):
     help = "Заполняет магазин демонстрационными данными; повторный запуск дублей не создаёт"
 
     @transaction.atomic
     def handle(self, *args, **options):
         categories = {}
-        for slug, (name, color) in CATEGORIES.items():
+        for slug, name in CATEGORIES.items():
             categories[slug], _ = Category.objects.get_or_create(slug=slug, defaults={"name": name})
 
         manufacturers = {}
@@ -157,9 +143,8 @@ class Command(BaseCommand):
                 if fits:
                     part.compatible_models.set(car_models[index] for index in fits)
             if not part.image:
-                part.image.save(
-                    f"{slug}.png", draw_part_image(part, CATEGORIES[category][1]), save=True
-                )
+                with open(PHOTOS_DIR / f"{slug}.jpg", "rb") as photo:
+                    part.image.save(f"{slug}.jpg", File(photo), save=True)
 
         managers, _ = Group.objects.get_or_create(name="Менеджеры")
         managers.permissions.set(
