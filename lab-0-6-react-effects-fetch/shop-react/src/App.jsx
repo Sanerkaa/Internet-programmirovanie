@@ -8,6 +8,7 @@ import Cart from './components/Cart.jsx'
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { fetchProducts } from './api.js'
 import { filterProducts, sortProducts } from './utils/catalog.js'
+import { loadCart, saveCart } from './utils/cartStorage.js'
 import { formatPrice } from './utils/format.js'
 import { getDiscount } from './utils/promo.js'
 import './App.css'
@@ -28,7 +29,7 @@ function App() {
   const [loadError, setLoadError] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
-  const [cartItems, setCartItems] = useState([])
+  const [cartItems, setCartItems] = useState(loadCart)
   const [filters, setFilters] = useState(initialFilters)
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
@@ -58,14 +59,20 @@ function App() {
     }
   }, [attempt])
 
+  useEffect(() => {
+    saveCart(cartItems)
+  }, [cartItems])
+
   const inStockCount = products.filter((product) => product.stock > 0).length
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
   const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
 
-  const cartLines = cartItems.map((item) => ({
-    ...item,
-    product: products.find((product) => product.id === item.productId),
-  }))
+  const cartLines = cartItems
+    .map((item) => ({
+      ...item,
+      product: products.find((product) => product.id === item.productId),
+    }))
+    .filter((line) => line.product !== undefined)
   const cartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0)
   const cartTotal = cartLines.reduce(
     (sum, line) => sum + line.product.price * line.quantity,
