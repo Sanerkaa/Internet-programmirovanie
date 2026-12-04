@@ -220,6 +220,7 @@ function App() {
                   productId={selectedId}
                   inCart={getQuantity(selectedId)}
                   onAdd={addToCart}
+                  onSelect={setSelectedId}
                   onClose={() => setSelectedId(null)}
                 />
               )}

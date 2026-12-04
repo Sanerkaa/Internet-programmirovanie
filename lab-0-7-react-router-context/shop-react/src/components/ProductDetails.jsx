@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchProduct } from '../api.js'
 import { formatPrice } from '../utils/format.js'
+import SimilarProducts from './SimilarProducts.jsx'
 
-function ProductDetails({ productId, inCart, onAdd, onClose }) {
+function ProductDetails({ productId, inCart, onAdd, onSelect, onClose }) {
   const [result, setResult] = useState({ productId: null, product: null, error: null })
 
   useEffect(() => {
@@ -52,6 +53,11 @@ function ProductDetails({ productId, inCart, onAdd, onClose }) {
           В корзину
         </button>
         {inCart > 0 && <p className="card-incart">В корзине: {inCart}</p>}
+        <SimilarProducts
+          category={product.category}
+          excludeId={product.id}
+          onSelect={onSelect}
+        />
       </>
     )
   }
