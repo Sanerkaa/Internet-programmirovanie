@@ -72,6 +72,17 @@ function App() {
     )
   }
 
+  // количество с клавиатуры: от 1 до остатка на складе; пустое поле и 0 дают 1
+  function setQuantity(productId, quantity) {
+    const product = products.find((product) => product.id === productId)
+    const safeQuantity = Math.max(1, Math.min(product.stock, Math.floor(quantity) || 1))
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity: safeQuantity } : item,
+      ),
+    )
+  }
+
   function removeFromCart(productId) {
     setCartItems((prev) => prev.filter((item) => item.productId !== productId))
   }
@@ -140,6 +151,7 @@ function App() {
               lines={cartLines}
               total={cartTotal}
               onChangeQuantity={changeQuantity}
+              onSetQuantity={setQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
               onCheckout={() => setIsCheckout(true)}
