@@ -66,6 +66,7 @@ function ProductPage() {
         <Link to="/">Каталог</Link> / <Link to={`/?${categorySearch}`}>{product.category}</Link>{' '}
         / <span>{product.title}</span>
       </nav>
+      <img className="product-image" src={product.image ?? '/no-image.svg'} alt={product.title} />
       <h2>{product.title}</h2>
       <p>{product.description}</p>
       <p className="card-price">{formatPrice(product.price)}</p>
