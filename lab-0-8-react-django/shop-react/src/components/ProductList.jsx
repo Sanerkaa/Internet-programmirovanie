@@ -1,6 +1,6 @@
 import ProductCard from './ProductCard.jsx'
 
-function ProductList({ products, onSelect, onReset }) {
+function ProductList({ products, onReset }) {
   if (products.length === 0) {
     return (
       <p className="empty">
@@ -15,7 +15,7 @@ function ProductList({ products, onSelect, onReset }) {
   return (
     <section className="product-list">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} onSelect={onSelect} />
+        <ProductCard key={product.id} product={product} />
       ))}
     </section>
   )
