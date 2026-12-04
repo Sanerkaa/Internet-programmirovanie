@@ -91,14 +91,22 @@ async function request(path, options) {
   return response.json()
 }
 
+// весь каталог одним запросом: корзине нужны цены и остатки любых товаров
 export function fetchProducts() {
-  return request('/api/catalog/products/')
+  return request('/api/catalog/products/?page_size=100').then((data) => data.results)
 }
 
-export function fetchProductsByCategory(category) {
-  return request('/api/catalog/products/').then((products) =>
-    products.filter((product) => product.category === category),
-  )
+// одна страница каталога: { count, next, previous, results }
+export function fetchProductsPage(params) {
+  return request(`/api/catalog/products/?${new URLSearchParams(params).toString()}`)
+}
+
+export function fetchCategories() {
+  return request('/api/catalog/categories/')
+}
+
+export function fetchProductsByCategory(categorySlug) {
+  return fetchProductsPage({ category: categorySlug, page_size: 4 }).then((data) => data.results)
 }
 
 export function fetchProduct(id) {

@@ -57,7 +57,7 @@ function ProductPage() {
   const inCart = getQuantity(product.id)
   const available = product.stock - inCart
   const categorySearch = new URLSearchParams(
-    filtersToSearchParams({ ...defaultFilters, category: product.category }),
+    filtersToSearchParams({ ...defaultFilters, category: product.category_slug }),
   ).toString()
 
   return (
@@ -87,7 +87,7 @@ function ProductPage() {
           В корзине: {inCart}. <Link to="/cart">Перейти в корзину</Link>
         </p>
       )}
-      <SimilarProducts category={product.category} excludeId={product.id} />
+      <SimilarProducts category={product.category_slug} excludeId={product.id} />
     </section>
   )
 }

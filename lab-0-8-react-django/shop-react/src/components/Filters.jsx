@@ -3,7 +3,7 @@ function Filters({ filters, categories, onChange, onReset }) {
     <section className="filters">
       <input
         type="search"
-        placeholder="Поиск по названию"
+        placeholder="Поиск по названию и описанию"
         value={filters.query}
         onChange={(e) => onChange('query', e.target.value)}
       />
@@ -14,8 +14,8 @@ function Filters({ filters, categories, onChange, onReset }) {
       >
         <option value="">Все категории</option>
         {categories.map((category) => (
-          <option key={category} value={category}>
-            {category}
+          <option key={category.slug} value={category.slug}>
+            {category.name}
           </option>
         ))}
       </select>
