@@ -5,7 +5,7 @@ import Filters from './components/Filters.jsx'
 import ProductList from './components/ProductList.jsx'
 import Cart from './components/Cart.jsx'
 import CheckoutForm from './components/CheckoutForm.jsx'
-import { products } from './data/products.js'
+import { fetchProducts } from './api.js'
 import { filterProducts, sortProducts } from './utils/catalog.js'
 import { formatPrice } from './utils/format.js'
 import { getDiscount } from './utils/promo.js'
@@ -13,7 +13,6 @@ import './App.css'
 
 // год вычисляется один раз при загрузке модуля, а не при каждой отрисовке
 const currentYear = new Date().getFullYear()
-const inStockCount = products.filter((product) => product.stock > 0).length
 
 const initialFilters = {
   query: '',
@@ -22,14 +21,43 @@ const initialFilters = {
   sort: 'default',
 }
 
-const categories = [...new Set(products.map((product) => product.category))].toSorted()
-
 function App() {
+  const [products, setProducts] = useState([])
+  const [status, setStatus] = useState('loading')
+  const [loadError, setLoadError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+
   const [cartItems, setCartItems] = useState([])
   const [filters, setFilters] = useState(initialFilters)
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
 
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      try {
+        const data = await fetchProducts()
+        if (!ignore) {
+          setProducts(data)
+          setStatus('success')
+        }
+      } catch (error) {
+        if (!ignore) {
+          setLoadError(error.message)
+          setStatus('error')
+        }
+      }
+    }
+
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [attempt])
+
+  const inStockCount = products.filter((product) => product.stock > 0).length
+  const categories = [...new Set(products.map((product) => product.category))].toSorted()
   const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
 
   const cartLines = cartItems.map((item) => ({
@@ -45,6 +73,11 @@ function App() {
   useEffect(() => {
     document.title = cartCount > 0 ? `(${cartCount}) ТехноМаркет` : 'ТехноМаркет'
   }, [cartCount])
+
+  function retryLoad() {
+    setStatus('loading')
+    setAttempt((prev) => prev + 1)
+  }
 
   function updateFilter(name, value) {
     setFilters((prev) => ({ ...prev, [name]: value }))
@@ -132,21 +165,36 @@ function App() {
       />
       <main className="layout">
         <div>
-          <Filters
-            filters={filters}
-            categories={categories}
-            onChange={updateFilter}
-            onReset={resetFilters}
-          />
-          <p className="found">
-            Найдено {visibleProducts.length} из {products.length}
-          </p>
-          <ProductList
-            products={visibleProducts}
-            cartItems={cartItems}
-            onAdd={addToCart}
-            onReset={resetFilters}
-          />
+          {status === 'loading' && <p className="empty">Загрузка каталога…</p>}
+
+          {status === 'error' && (
+            <div className="load-error">
+              <p>Не удалось загрузить каталог. {loadError}</p>
+              <button type="button" onClick={retryLoad}>
+                Повторить
+              </button>
+            </div>
+          )}
+
+          {status === 'success' && (
+            <>
+              <Filters
+                filters={filters}
+                categories={categories}
+                onChange={updateFilter}
+                onReset={resetFilters}
+              />
+              <p className="found">
+                Найдено {visibleProducts.length} из {products.length}
+              </p>
+              <ProductList
+                products={visibleProducts}
+                cartItems={cartItems}
+                onAdd={addToCart}
+                onReset={resetFilters}
+              />
+            </>
+          )}
         </div>
         <aside>
           {lastOrder && (
