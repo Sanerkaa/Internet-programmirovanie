@@ -1,12 +1,20 @@
 import { formatPrice } from '../utils/format.js'
 
-function ProductCard({ product, inCart, onAdd }) {
+function ProductCard({ product, inCart, onAdd, onSelect }) {
   const available = product.stock - inCart
 
   return (
     <article className="card">
       <span className="card-category">{product.category}</span>
-      <h2>{product.title}</h2>
+      <h2>
+        <button
+          type="button"
+          className="title-link"
+          onClick={() => onSelect(product.id)}
+        >
+          {product.title}
+        </button>
+      </h2>
       <p className="card-price">{formatPrice(product.price)}</p>
       {product.oldPrice && (
         <p className="card-old-price">
