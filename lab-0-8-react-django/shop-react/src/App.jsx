@@ -8,6 +8,7 @@ import CheckoutForm from './components/CheckoutForm.jsx'
 import { products } from './data/products.js'
 import { filterProducts, sortProducts } from './utils/catalog.js'
 import { formatPrice } from './utils/format.js'
+import { getDiscount } from './utils/promo.js'
 import './App.css'
 
 // год вычисляется один раз при загрузке модуля, а не при каждой отрисовке
@@ -97,6 +98,7 @@ function App() {
   }
 
   function placeOrder(customer) {
+    const discount = getDiscount(cartTotal, customer.promo)
     const order = {
       number: Date.now() % 100000,
       customer,
@@ -106,7 +108,8 @@ function App() {
         price: line.product.price,
         quantity: line.quantity,
       })),
-      total: cartTotal,
+      discount,
+      total: cartTotal - discount,
     }
     console.log('Новый заказ:', order)
     setLastOrder(order)
