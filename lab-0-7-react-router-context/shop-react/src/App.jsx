@@ -8,8 +8,9 @@ import ProductSkeleton from './components/ProductSkeleton.jsx'
 import Cart from './components/Cart.jsx'
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { createOrder, fetchProducts } from './api.js'
+import { useCart } from './context/CartContext.js'
+import { useCatalog } from './context/CatalogContext.js'
 import { filterProducts, sortProducts } from './utils/catalog.js'
-import { loadCart, saveCart } from './utils/cartStorage.js'
 import { loadFilters, saveFilters } from './utils/filtersStorage.js'
 import { formatPrice } from './utils/format.js'
 import { getDiscount } from './utils/promo.js'
@@ -28,12 +29,19 @@ const initialFilters = {
 }
 
 function App() {
-  const [products, setProducts] = useState([])
-  const [status, setStatus] = useState('loading')
-  const [loadError, setLoadError] = useState(null)
-  const [attempt, setAttempt] = useState(0)
+  const { products, status, error: loadError, retry, setProducts } = useCatalog()
+  const {
+    lines: cartLines,
+    count: cartCount,
+    total: cartTotal,
+    getQuantity,
+    addToCart,
+    changeQuantity,
+    setQuantity,
+    removeFromCart,
+    clearCart,
+  } = useCart()
 
-  const [cartItems, setCartItems] = useState(loadCart)
   const [filters, setFilters] = useState(() => loadFilters(initialFilters))
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
@@ -42,66 +50,15 @@ function App() {
   const [lastOrder, setLastOrder] = useState(null)
 
   useEffect(() => {
-    let ignore = false
-
-    async function load() {
-      try {
-        const data = await fetchProducts()
-        if (!ignore) {
-          setProducts(data)
-          setStatus('success')
-        }
-      } catch (error) {
-        if (!ignore) {
-          setLoadError(error.message)
-          setStatus('error')
-        }
-      }
-    }
-
-    load()
-    return () => {
-      ignore = true
-    }
-  }, [attempt])
-
-  useEffect(() => {
-    saveCart(cartItems)
-  }, [cartItems])
-
-  useEffect(() => {
     saveFilters(filters)
   }, [filters])
 
-  const inStockCount = products.filter((product) => product.stock > 0).length
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
   const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
-
-  const cartLines = cartItems
-    .map((item) => ({
-      ...item,
-      product: products.find((product) => product.id === item.productId),
-    }))
-    .filter((line) => line.product !== undefined)
-  const cartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0)
-  const cartTotal = cartLines.reduce(
-    (sum, line) => sum + line.product.price * line.quantity,
-    0,
-  )
 
   useEffect(() => {
     document.title = cartCount > 0 ? `(${cartCount}) ТехноМаркет` : 'ТехноМаркет'
   }, [cartCount])
-
-  function retryLoad() {
-    setStatus('loading')
-    setAttempt((prev) => prev + 1)
-  }
-
-  function getQuantity(productId) {
-    const item = cartItems.find((item) => item.productId === productId)
-    return item ? item.quantity : 0
-  }
 
   function updateFilter(name, value) {
     setFilters((prev) => ({ ...prev, [name]: value }))
@@ -111,51 +68,9 @@ function App() {
     setFilters(initialFilters)
   }
 
-  function addToCart(productId) {
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.productId === productId)
-      if (existing) {
-        return prev.map((item) =>
-          item.productId === productId
-            ? { ...item, quantity: item.quantity + 1 }
-            : item,
-        )
-      }
-      return [...prev, { productId, quantity: 1 }]
-    })
+  function addAndHideMessage(productId) {
+    addToCart(productId)
     setLastOrder(null)
-  }
-
-  function changeQuantity(productId, delta) {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.productId === productId
-            ? { ...item, quantity: item.quantity + delta }
-            : item,
-        )
-        .filter((item) => item.quantity > 0),
-    )
-  }
-
-  // количество с клавиатуры: от 1 до остатка на складе; пустое поле и 0 дают 1
-  function setQuantity(productId, quantity) {
-    const product = products.find((product) => product.id === productId)
-    const safeQuantity = Math.max(1, Math.min(product.stock, Math.floor(quantity) || 1))
-    setCartItems((prev) =>
-      prev.map((item) =>
-        item.productId === productId ? { ...item, quantity: safeQuantity } : item,
-      ),
-    )
-  }
-
-  function removeFromCart(productId) {
-    setCartItems((prev) => prev.filter((item) => item.productId !== productId))
-  }
-
-  function clearCart() {
-    setCartItems([])
-    setIsCheckout(false)
   }
 
   async function placeOrder(customer) {
@@ -196,7 +111,7 @@ function App() {
         createdAt: new Date().toISOString(),
       })
       setLastOrder(order)
-      setCartItems([])
+      clearCart()
       setIsCheckout(false)
     } catch (error) {
       setSubmitError(error.message)
@@ -207,13 +122,7 @@ function App() {
 
   return (
     <>
-      <Header
-        shopName="ТехноМаркет"
-        productCount={products.length}
-        inStockCount={inStockCount}
-        cartCount={cartCount}
-        cartTotal={cartTotal}
-      />
+      <Header />
       <main className="layout">
         <div>
           {status === 'loading' && (
@@ -227,7 +136,7 @@ function App() {
           {status === 'error' && (
             <div className="load-error">
               <p>Не удалось загрузить каталог. {loadError}</p>
-              <button type="button" onClick={retryLoad}>
+              <button type="button" onClick={retry}>
                 Повторить
               </button>
             </div>
@@ -239,7 +148,7 @@ function App() {
                 <ProductDetails
                   productId={selectedId}
                   inCart={getQuantity(selectedId)}
-                  onAdd={addToCart}
+                  onAdd={addAndHideMessage}
                   onSelect={setSelectedId}
                   onClose={() => setSelectedId(null)}
                 />
@@ -255,8 +164,6 @@ function App() {
               </p>
               <ProductList
                 products={visibleProducts}
-                cartItems={cartItems}
-                onAdd={addToCart}
                 onSelect={setSelectedId}
                 onReset={resetFilters}
               />
@@ -285,7 +192,10 @@ function App() {
               onChangeQuantity={changeQuantity}
               onSetQuantity={setQuantity}
               onRemove={removeFromCart}
-              onClear={clearCart}
+              onClear={() => {
+                clearCart()
+                setIsCheckout(false)
+              }}
               onCheckout={() => setIsCheckout(true)}
             />
           )}
