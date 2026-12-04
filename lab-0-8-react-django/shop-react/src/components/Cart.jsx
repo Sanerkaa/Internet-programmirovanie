@@ -1,3 +1,4 @@
+import { leftToFreeDelivery } from '../utils/delivery.js'
 import { formatPrice } from '../utils/format.js'
 
 function Cart({
@@ -62,6 +63,11 @@ function Cart({
         ))}
       </ul>
       <p className="cart-total">Итого: {formatPrice(total)}</p>
+      <p className="delivery">
+        {leftToFreeDelivery(total) > 0
+          ? `До бесплатной доставки осталось ${formatPrice(leftToFreeDelivery(total))}`
+          : 'Доставка бесплатно'}
+      </p>
       <div className="cart-actions">
         <button type="button" onClick={onCheckout}>
           Оформить заказ
