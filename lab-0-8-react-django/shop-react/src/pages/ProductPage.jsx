@@ -4,6 +4,7 @@ import { fetchProduct } from '../api.js'
 import SimilarProducts from '../components/SimilarProducts.jsx'
 import { useCart } from '../context/CartContext.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { defaultFilters, filtersToSearchParams } from '../utils/catalog.js'
 import { formatPrice } from '../utils/format.js'
 
 function ProductPage() {
@@ -53,11 +54,16 @@ function ProductPage() {
   const product = result.product
   const inCart = getQuantity(product.id)
   const available = product.stock - inCart
+  const categorySearch = new URLSearchParams(
+    filtersToSearchParams({ ...defaultFilters, category: product.category }),
+  ).toString()
 
   return (
     <section className="details">
-      <Link to="/">← Каталог</Link>
-      <p className="card-category">{product.category}</p>
+      <nav className="breadcrumbs" aria-label="Хлебные крошки">
+        <Link to="/">Каталог</Link> / <Link to={`/?${categorySearch}`}>{product.category}</Link>{' '}
+        / <span>{product.title}</span>
+      </nav>
       <h2>{product.title}</h2>
       <p>{product.description}</p>
       <p className="card-price">{formatPrice(product.price)}</p>

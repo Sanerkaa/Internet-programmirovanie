@@ -344,3 +344,8 @@ textarea {
   padding: 8px 4px;
   border-bottom: 1px solid #eaeef2;
 }
+
+.breadcrumbs {
+  color: #656d76;
+  font-size: 14px;
+}
