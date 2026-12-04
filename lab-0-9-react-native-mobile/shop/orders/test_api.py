@@ -30,8 +30,9 @@ class ShopApiTests(APITestCase):
     def test_catalog_is_public_and_hides_inactive(self):
         response = self.client.get("/api/catalog/products/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([p["title"] for p in response.data], ["Монитор"])
-        self.assertEqual(response.data[0]["price"], 10000)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual([p["title"] for p in response.data["results"]], ["Монитор"])
+        self.assertEqual(response.data["results"][0]["price"], 10000)
 
     def test_token_and_me(self):
         response = self.client.post(
