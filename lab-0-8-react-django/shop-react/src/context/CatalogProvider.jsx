@@ -37,8 +37,7 @@ function CatalogProvider({ children }) {
     setAttempt((prev) => prev + 1)
   }
 
-  // setProducts нужен проверке остатков перед заказом: она подменяет каталог свежими данными
-  const value = { products, status, error, retry, setProducts }
+  const value = { products, status, error, retry }
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }
