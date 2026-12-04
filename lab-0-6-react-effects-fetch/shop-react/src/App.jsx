@@ -4,6 +4,7 @@ import Header from './components/Header.jsx'
 import Filters from './components/Filters.jsx'
 import ProductList from './components/ProductList.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
+import ProductSkeleton from './components/ProductSkeleton.jsx'
 import Cart from './components/Cart.jsx'
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { createOrder, fetchProducts } from './api.js'
@@ -15,6 +16,8 @@ import './App.css'
 
 // год вычисляется один раз при загрузке модуля, а не при каждой отрисовке
 const currentYear = new Date().getFullYear()
+
+const skeletonKeys = [1, 2, 3, 4, 5, 6]
 
 const initialFilters = {
   query: '',
@@ -188,7 +191,13 @@ function App() {
       />
       <main className="layout">
         <div>
-          {status === 'loading' && <p className="empty">Загрузка каталога…</p>}
+          {status === 'loading' && (
+            <section className="product-list" aria-label="Загрузка каталога">
+              {skeletonKeys.map((key) => (
+                <ProductSkeleton key={key} />
+              ))}
+            </section>
+          )}
 
           {status === 'error' && (
             <div className="load-error">
