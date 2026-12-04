@@ -10,6 +10,7 @@ import CheckoutForm from './components/CheckoutForm.jsx'
 import { createOrder, fetchProducts } from './api.js'
 import { filterProducts, sortProducts } from './utils/catalog.js'
 import { loadCart, saveCart } from './utils/cartStorage.js'
+import { loadFilters, saveFilters } from './utils/filtersStorage.js'
 import { formatPrice } from './utils/format.js'
 import { getDiscount } from './utils/promo.js'
 import './App.css'
@@ -33,7 +34,7 @@ function App() {
   const [attempt, setAttempt] = useState(0)
 
   const [cartItems, setCartItems] = useState(loadCart)
-  const [filters, setFilters] = useState(initialFilters)
+  const [filters, setFilters] = useState(() => loadFilters(initialFilters))
   const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -67,6 +68,10 @@ function App() {
   useEffect(() => {
     saveCart(cartItems)
   }, [cartItems])
+
+  useEffect(() => {
+    saveFilters(filters)
+  }, [filters])
 
   const inStockCount = products.filter((product) => product.stock > 0).length
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
