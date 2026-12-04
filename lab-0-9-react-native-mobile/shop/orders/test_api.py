@@ -76,3 +76,19 @@ class ShopApiTests(APITestCase):
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get("/api/orders/").data, [])
         self.assertEqual(self.client.get(f"/api/orders/{order_id}/").status_code, 404)
+
+    def test_cancel_returns_stock_and_only_new_order(self):
+        self.client.force_authenticate(self.buyer)
+        order_id = self.order(2).data["id"]
+        response = self.client.post(f"/api/orders/{order_id}/cancel/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], Order.Status.CANCELLED)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel/").status_code, 400)
+
+    def test_cannot_cancel_foreign_order(self):
+        self.client.force_authenticate(self.buyer)
+        order_id = self.order(1).data["id"]
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel/").status_code, 404)
