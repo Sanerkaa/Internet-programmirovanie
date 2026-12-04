@@ -29,13 +29,14 @@ function validate(form) {
 
 function CheckoutForm({
   total,
+  initialName = '',
   isSubmitting,
   submitError,
   serverErrors = {},
   onSubmit,
   onCancel,
 }) {
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(() => ({ ...initialForm, name: initialName }))
   const [submitted, setSubmitted] = useState(false)
 
   const errors = validate(form)

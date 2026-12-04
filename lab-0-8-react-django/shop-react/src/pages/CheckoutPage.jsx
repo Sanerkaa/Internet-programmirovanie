@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 import { createOrder } from '../api.js'
+import { useAuth } from '../context/AuthContext.js'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -13,6 +14,7 @@ const apiFields = { full_name: 'name', phone: 'phone', address: 'address', comme
 function CheckoutPage() {
   const { lines, total, clearCart } = useCart()
   const { status } = useCatalog()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
@@ -61,6 +63,7 @@ function CheckoutPage() {
     <div className="narrow">
       <CheckoutForm
         total={total}
+        initialName={`${user.first_name} ${user.last_name}`.trim()}
         isSubmitting={isSubmitting}
         submitError={submitError}
         serverErrors={serverErrors}

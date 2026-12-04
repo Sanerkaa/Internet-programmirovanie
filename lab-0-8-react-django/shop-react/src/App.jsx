@@ -8,6 +8,7 @@ import CheckoutPage from './pages/CheckoutPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import MyOrdersPage from './pages/MyOrdersPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import OrderPage from './pages/OrderPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import './App.css'
@@ -24,6 +25,7 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="orders" element={<MyOrdersPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="orders/:orderId" element={<OrderPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

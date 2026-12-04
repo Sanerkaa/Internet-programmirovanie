@@ -22,7 +22,9 @@ function Header() {
         {user ? (
           <>
             <NavLink to="/orders">Мои заказы</NavLink>
-            <span className="nav-user">{user.username}</span>
+            <NavLink to="/profile" className="nav-user">
+              {user.username}
+            </NavLink>
             <button type="button" className="nav-logout" onClick={logout}>
               Выйти
             </button>

@@ -48,12 +48,16 @@ function AuthProvider({ children }) {
     await login(data.username, data.password)
   }
 
+  async function updateProfile(data) {
+    setUser(await api.updateMe(data))
+  }
+
   function logout() {
     clearTokens()
     setUser(null)
   }
 
-  const value = { user, status, login, register, logout }
+  const value = { user, status, login, register, updateProfile, logout }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

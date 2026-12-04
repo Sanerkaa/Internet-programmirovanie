@@ -121,6 +121,10 @@ export function fetchMe() {
   return request('/api/auth/me/')
 }
 
+export function updateMe(data) {
+  return request('/api/auth/me/', { method: 'PATCH', body: data })
+}
+
 export function createOrder(order) {
   return request('/api/orders/', { method: 'POST', body: order })
 }
