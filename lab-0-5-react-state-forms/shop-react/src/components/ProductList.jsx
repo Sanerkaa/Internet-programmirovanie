@@ -1,8 +1,15 @@
 import ProductCard from './ProductCard.jsx'
 
-function ProductList({ products, cartItems, onAdd }) {
+function ProductList({ products, cartItems, onAdd, onReset }) {
   if (products.length === 0) {
-    return <p className="empty">Ничего не найдено. Измените условия поиска.</p>
+    return (
+      <p className="empty">
+        Ничего не найдено. Измените условия поиска.{' '}
+        <button type="button" className="secondary" onClick={onReset}>
+          Сбросить фильтры
+        </button>
+      </p>
+    )
   }
 
   return (
