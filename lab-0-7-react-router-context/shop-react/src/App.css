@@ -242,3 +242,8 @@ textarea {
   padding: 2px 4px;
   text-align: center;
 }
+
+.found {
+  margin: -4px 0 12px;
+  color: #656d76;
+}
