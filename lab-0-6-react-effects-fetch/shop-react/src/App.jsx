@@ -162,6 +162,26 @@ function App() {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
+      // свежие остатки с сервера: пока покупатель заполнял форму, товар могли раскупить
+      const freshProducts = await fetchProducts()
+      setProducts(freshProducts)
+      const shortages = cartLines
+        .map((line) => ({
+          title: line.product.title,
+          quantity: line.quantity,
+          stock: freshProducts.find((product) => product.id === line.productId)?.stock ?? 0,
+        }))
+        .filter((line) => line.stock < line.quantity)
+      if (shortages.length > 0) {
+        setSubmitError(
+          'не хватает товара на складе: ' +
+            shortages
+              .map((line) => `${line.title} — в корзине ${line.quantity}, осталось ${line.stock}`)
+              .join('; '),
+        )
+        return
+      }
+
       const discount = getDiscount(cartTotal, customer.promo)
       const order = await createOrder({
         customer,
