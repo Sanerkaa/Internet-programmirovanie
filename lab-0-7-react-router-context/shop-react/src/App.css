@@ -100,23 +100,6 @@ button:disabled {
   margin: 4px 0 0;
 }
 
-.header-cart {
-  font-weight: bold;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 24px;
-  align-items: start;
-}
-
-@media (max-width: 800px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-}
-
 .cart,
 .checkout {
   position: sticky;
@@ -289,12 +272,6 @@ textarea {
 
 .details h2 {
   margin: 8px 0;
-}
-
-.details-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
 }
 
 .skeleton {
