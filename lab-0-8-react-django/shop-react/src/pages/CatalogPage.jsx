@@ -4,6 +4,7 @@ import Filters from '../components/Filters.jsx'
 import Pagination from '../components/Pagination.jsx'
 import ProductList from '../components/ProductList.jsx'
 import ProductSkeleton from '../components/ProductSkeleton.jsx'
+import RecentlyViewed from '../components/RecentlyViewed.jsx'
 import { useCatalog } from '../context/CatalogContext.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import {
@@ -69,6 +70,7 @@ function CatalogPage() {
         onChange={updateFilter}
         onReset={resetFilters}
       />
+      <RecentlyViewed products={products} />
       <p className="found">
         Найдено {visibleProducts.length} из {products.length}
       </p>

@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { defaultFilters, filtersToSearchParams } from '../utils/catalog.js'
 import { formatPrice } from '../utils/format.js'
+import { rememberProduct } from '../utils/recentlyViewed.js'
 
 function ProductPage() {
   const { productId } = useParams()
@@ -24,6 +25,7 @@ function ProductPage() {
       .then((product) => {
         if (!ignore) {
           setResult({ productId, product, error: null })
+          rememberProduct(product.id)
         }
       })
       .catch((error) => {
