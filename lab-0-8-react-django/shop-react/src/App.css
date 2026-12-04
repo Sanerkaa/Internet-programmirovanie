@@ -380,3 +380,16 @@ textarea {
   border: 1px solid #d0d7de;
   border-radius: 8px;
 }
+
+.nav {
+  align-items: center;
+}
+
+.nav-user {
+  opacity: 0.8;
+}
+
+.nav-logout {
+  padding: 4px 10px;
+  background: rgb(255 255 255 / 20%);
+}
