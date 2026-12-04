@@ -128,3 +128,7 @@ export function fetchOrders() {
 export function fetchOrder(id) {
   return request(`/api/orders/${id}/`)
 }
+
+export function cancelOrder(id) {
+  return request(`/api/orders/${id}/cancel/`, { method: 'POST' })
+}
