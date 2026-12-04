@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { splitServerErrors } from '../utils/fieldErrors.js'
 
 const initialForm = { username: '', email: '', password: '', password2: '' }
+const apiFields = { username: 'username', email: 'email', password: 'password' }
 
 function RegisterPage() {
   const { user, register } = useAuth()
@@ -11,6 +13,7 @@ function RegisterPage() {
   const location = useLocation()
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   useDocumentTitle('Регистрация')
 
@@ -25,18 +28,25 @@ function RegisterPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (form.password !== form.password2) {
-      setError('Пароли не совпадают')
+      setFieldErrors({ password2: 'Пароли не совпадают' })
       return
     }
     setIsSubmitting(true)
     setError(null)
+    setFieldErrors({})
     try {
       await register({ username: form.username, email: form.email, password: form.password })
       navigate(location.state?.from ?? '/', { replace: true })
     } catch (error) {
-      setError(error.message)
+      const { fields, rest } = splitServerErrors(error, apiFields)
+      setFieldErrors(fields)
+      setError(rest)
       setIsSubmitting(false)
     }
+  }
+
+  function showError(field) {
+    return fieldErrors[field] && <p className="error">{fieldErrors[field]}</p>
   }
 
   return (
@@ -52,10 +62,12 @@ function RegisterPage() {
           required
         />
       </label>
+      {showError('username')}
       <label>
         Электронная почта
         <input name="email" type="email" value={form.email} onChange={handleChange} />
       </label>
+      {showError('email')}
       <label>
         Пароль
         <input
@@ -67,6 +79,7 @@ function RegisterPage() {
           required
         />
       </label>
+      {showError('password')}
       <label>
         Пароль ещё раз
         <input
@@ -78,6 +91,7 @@ function RegisterPage() {
           required
         />
       </label>
+      {showError('password2')}
       {error && <p className="error">{error}</p>}
       <div className="cart-actions">
         <button type="submit" disabled={isSubmitting}>

@@ -75,13 +75,17 @@ async function request(path, options) {
 
   if (!response.ok) {
     let message = `Сервер ответил ошибкой ${response.status}`
+    let data = null
     try {
-      message = errorMessage(await response.json()) || message
+      data = await response.json()
+      message = errorMessage(data) || message
     } catch {
       // тело ответа не JSON — оставляем общее сообщение
     }
     const error = new Error(message)
     error.status = response.status
+    // исходный ответ DRF: { "поле": ["сообщение"] } — чтобы показать ошибку под полем
+    error.data = data
     throw error
   }
   return response.json()

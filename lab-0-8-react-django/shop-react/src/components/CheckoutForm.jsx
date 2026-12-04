@@ -27,7 +27,14 @@ function validate(form) {
   return errors
 }
 
-function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) {
+function CheckoutForm({
+  total,
+  isSubmitting,
+  submitError,
+  serverErrors = {},
+  onSubmit,
+  onCancel,
+}) {
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
 
@@ -48,8 +55,10 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
     onSubmit(form)
   }
 
+  // сначала проверка в браузере, потом ответ сервера по этому полю
   function showError(field) {
-    return submitted && errors[field] && <p className="error">{errors[field]}</p>
+    const message = (submitted && errors[field]) || serverErrors[field]
+    return message && <p className="error">{message}</p>
   }
 
   return (
@@ -112,6 +121,7 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
         Комментарий к заказу
         <textarea name="comment" rows={3} value={form.comment} onChange={handleChange} />
       </label>
+      {showError('comment')}
 
       <label className="inline">
         <input
