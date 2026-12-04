@@ -4,6 +4,7 @@ import Filters from '../components/Filters.jsx'
 import ProductList from '../components/ProductList.jsx'
 import ProductSkeleton from '../components/ProductSkeleton.jsx'
 import { useCatalog } from '../context/CatalogContext.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import {
   filterProducts,
   filtersFromSearchParams,
@@ -16,6 +17,7 @@ const skeletonKeys = [1, 2, 3, 4, 5, 6]
 function CatalogPage() {
   const { products, status } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
+  useDocumentTitle('Каталог')
 
   const filters = filtersFromSearchParams(searchParams)
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
