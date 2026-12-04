@@ -1,38 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import Filters from '../components/Filters.jsx'
 import ProductList from '../components/ProductList.jsx'
 import ProductSkeleton from '../components/ProductSkeleton.jsx'
 import { useCatalog } from '../context/CatalogContext.js'
-import { filterProducts, sortProducts } from '../utils/catalog.js'
-import { loadFilters, saveFilters } from '../utils/filtersStorage.js'
+import {
+  filterProducts,
+  filtersFromSearchParams,
+  filtersToSearchParams,
+  sortProducts,
+} from '../utils/catalog.js'
 
 const skeletonKeys = [1, 2, 3, 4, 5, 6]
 
-const initialFilters = {
-  query: '',
-  category: '',
-  onlyInStock: false,
-  sort: 'default',
-}
-
 function CatalogPage() {
   const { products, status } = useCatalog()
-  const [filters, setFilters] = useState(() => loadFilters(initialFilters))
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  useEffect(() => {
-    saveFilters(filters)
-  }, [filters])
-
+  const filters = filtersFromSearchParams(searchParams)
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
   const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
 
   function updateFilter(name, value) {
-    setFilters((prev) => ({ ...prev, [name]: value }))
+    const nextFilters = { ...filters, [name]: value }
+    setSearchParams(filtersToSearchParams(nextFilters), { replace: name === 'query' })
   }
 
   function resetFilters() {
-    setFilters(initialFilters)
+    setSearchParams({})
   }
 
   if (status === 'loading') {
