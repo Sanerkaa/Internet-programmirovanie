@@ -54,3 +54,14 @@ export function sortProducts(products, sort) {
   }
   return products
 }
+
+export const PAGE_SIZE = 4
+
+// как Paginator.get_page в Django: мусор — первая страница, слишком большой номер — последняя
+export function pageFromSearchParams(searchParams, totalPages) {
+  const page = Number.parseInt(searchParams.get('page') ?? '1', 10)
+  if (Number.isNaN(page) || page < 1) {
+    return 1
+  }
+  return Math.min(page, totalPages)
+}

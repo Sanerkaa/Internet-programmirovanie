@@ -349,3 +349,23 @@ textarea {
   color: #656d76;
   font-size: 14px;
 }
+
+.pagination {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pagination a,
+.pagination-current {
+  padding: 4px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.pagination-current {
+  background: #1f6feb;
+  border-color: #1f6feb;
+  color: white;
+}
