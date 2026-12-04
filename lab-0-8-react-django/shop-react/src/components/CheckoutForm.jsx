@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { formatPrice } from '../utils/format.js'
-import { getDiscount, isValidPromo } from '../utils/promo.js'
 
 const initialForm = {
   name: '',
   phone: '',
-  email: '',
   delivery: 'pickup',
   address: '',
   comment: '',
-  promo: '',
   agree: false,
 }
 
@@ -21,14 +18,8 @@ function validate(form) {
   if (form.phone.replace(/\D/g, '').length !== 11) {
     errors.phone = 'Номер телефона должен содержать 11 цифр'
   }
-  if (form.email !== '' && !form.email.includes('@')) {
-    errors.email = 'Некорректный адрес почты'
-  }
   if (form.delivery === 'courier' && form.address.trim() === '') {
     errors.address = 'Укажите адрес доставки'
-  }
-  if (form.promo.trim() !== '' && !isValidPromo(form.promo)) {
-    errors.promo = 'Такого промокода нет'
   }
   if (!form.agree) {
     errors.agree = 'Нужно согласие на обработку персональных данных'
@@ -42,7 +33,6 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
 
   const errors = validate(form)
   const hasErrors = Object.keys(errors).length > 0
-  const discount = getDiscount(total, form.promo)
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -84,12 +74,6 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
       </label>
       {showError('phone')}
 
-      <label>
-        Электронная почта
-        <input name="email" type="email" value={form.email} onChange={handleChange} />
-      </label>
-      {showError('email')}
-
       <fieldset>
         <legend>Способ получения</legend>
         <label className="inline">
@@ -129,12 +113,6 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
         <textarea name="comment" rows={3} value={form.comment} onChange={handleChange} />
       </label>
 
-      <label>
-        Промокод
-        <input name="promo" value={form.promo} onChange={handleChange} />
-      </label>
-      {showError('promo')}
-
       <label className="inline">
         <input
           type="checkbox"
@@ -146,8 +124,7 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
       </label>
       {showError('agree')}
 
-      {discount > 0 && <p>Скидка: {formatPrice(discount)}</p>}
-      <p className="cart-total">К оплате: {formatPrice(total - discount)}</p>
+      <p className="cart-total">К оплате: {formatPrice(total)}</p>
       {submitError && (
         <p className="error">Не удалось оформить заказ: {submitError}</p>
       )}
