@@ -92,3 +92,15 @@ class ShopApiTests(APITestCase):
         order_id = self.order(1).data["id"]
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.post(f"/api/orders/{order_id}/cancel/").status_code, 404)
+
+    def test_profile_update_keeps_username(self):
+        self.client.force_authenticate(self.buyer)
+        response = self.client.patch(
+            "/api/auth/me/",
+            {"first_name": "Анна", "last_name": "Смирнова", "username": "hacker"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.buyer.refresh_from_db()
+        self.assertEqual(self.buyer.get_full_name(), "Анна Смирнова")
+        self.assertEqual(self.buyer.username, "anna")
