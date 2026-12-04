@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { fetchProductsByCategory } from '../api.js'
 
 const SIMILAR_LIMIT = 3
 
-function SimilarProducts({ category, excludeId, onSelect }) {
+function SimilarProducts({ category, excludeId }) {
   const [result, setResult] = useState({ category: null, products: [], error: null })
 
   useEffect(() => {
@@ -46,13 +47,7 @@ function SimilarProducts({ category, excludeId, onSelect }) {
       <ul>
         {similar.map((product) => (
           <li key={product.id}>
-            <button
-              type="button"
-              className="title-link"
-              onClick={() => onSelect(product.id)}
-            >
-              {product.title}
-            </button>
+            <Link to={`/products/${product.id}`}>{product.title}</Link>
           </li>
         ))}
       </ul>
