@@ -5,12 +5,14 @@ import CheckoutForm from '../components/CheckoutForm.jsx'
 import { createOrder, fetchProducts } from '../api.js'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { getDiscount } from '../utils/promo.js'
 
 function CheckoutPage() {
   const { lines, total, clearCart } = useCart()
   const { status, setProducts } = useCatalog()
   const navigate = useNavigate()
+  useDocumentTitle('Оформление заказа')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
   const [placedOrderId, setPlacedOrderId] = useState(null)

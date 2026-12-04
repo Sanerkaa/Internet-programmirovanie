@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 
 function NotFoundPage() {
   const { pathname } = useLocation()
+  useDocumentTitle('Страница не найдена')
 
   return (
     <section className="details narrow">

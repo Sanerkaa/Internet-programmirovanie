@@ -3,12 +3,18 @@ import { Link, useParams } from 'react-router'
 import { fetchProduct } from '../api.js'
 import SimilarProducts from '../components/SimilarProducts.jsx'
 import { useCart } from '../context/CartContext.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { formatPrice } from '../utils/format.js'
 
 function ProductPage() {
   const { productId } = useParams()
   const { getQuantity, addToCart } = useCart()
   const [result, setResult] = useState({ productId: null, product: null, error: null })
+
+  const isLoaded = result.productId === productId && result.product !== null
+  useDocumentTitle(
+    result.productId !== productId ? 'Загрузка…' : isLoaded ? result.product.title : 'Товар не найден',
+  )
 
   useEffect(() => {
     let ignore = false
