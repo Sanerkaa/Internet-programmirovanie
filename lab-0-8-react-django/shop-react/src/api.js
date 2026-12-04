@@ -17,6 +17,10 @@ export function fetchProducts() {
   return request('/products')
 }
 
+export function fetchProductsByCategory(category) {
+  return request(`/products?category=${encodeURIComponent(category)}`)
+}
+
 export function fetchProduct(id) {
   return request(`/products/${id}`)
 }
