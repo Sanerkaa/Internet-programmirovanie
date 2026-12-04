@@ -88,3 +88,18 @@ button:disabled {
   background: #8c959f;
   cursor: not-allowed;
 }
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.header p {
+  margin: 4px 0 0;
+}
+
+.header-cart {
+  font-weight: bold;
+}
