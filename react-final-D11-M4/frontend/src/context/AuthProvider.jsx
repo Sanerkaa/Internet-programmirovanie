@@ -20,7 +20,8 @@ function AuthProvider({ children }) {
     api
       .fetchMe()
       .then((me) => !ignore && setUser(me))
-      .catch(() => !ignore && clearTokens())
+      // токен отвергнут — забываем его; сервер недоступен — токены не трогаем
+      .catch((error) => !ignore && error.status === 401 && clearTokens())
       .finally(() => !ignore && setStatus('ready'))
     return () => {
       ignore = true
