@@ -27,18 +27,18 @@ def incompatible_parts(user, parts):
 
 
 @transaction.atomic
-def place_order(user, order_form, cart_lines):
+def place_order(user, order_data, cart_lines):
     """Создаёт заказ из строк корзины и списывает запчасти со склада.
 
+    order_data — проверенные данные получателя (full_name, phone, address, comment):
+    из формы сайта или из сериализатора API.
     Всё выполняется в одной транзакции: если какой-то запчасти не хватает,
     не сохранится ни заказ, ни его позиции, ни изменения остатков.
     """
     part_ids = [line.part.pk for line in cart_lines]
     parts = Part.objects.select_for_update().in_bulk(part_ids)
 
-    order = order_form.save(commit=False)
-    order.user = user
-    order.save()
+    order = Order.objects.create(user=user, **order_data)
 
     for line in cart_lines:
         part = parts[line.part.pk]
@@ -52,6 +52,36 @@ def place_order(user, order_form, cart_lines):
         )
         Part.objects.filter(pk=part.pk).update(stock=F("stock") - line.quantity)
 
+    return order
+
+
+# Допустимые переходы статусов — в одном месте: их проверяет сервер,
+# а API отдаёт их React-клиенту, чтобы показать только нужные кнопки.
+ALLOWED_TRANSITIONS = {
+    Order.Status.NEW: [Order.Status.CONFIRMED, Order.Status.CANCELLED],
+    Order.Status.CONFIRMED: [Order.Status.SHIPPED, Order.Status.CANCELLED],
+    Order.Status.SHIPPED: [Order.Status.DONE],
+    Order.Status.DONE: [],
+    Order.Status.CANCELLED: [],
+}
+
+
+class InvalidTransitionError(Exception):
+    """Недопустимая смена статуса заказа."""
+
+
+def change_status(order, new_status):
+    """Переводит заказ в новый статус, если переход допустим; отмена возвращает остатки."""
+    if new_status not in ALLOWED_TRANSITIONS[order.status]:
+        raise InvalidTransitionError(
+            f"Заказ №{order.pk} нельзя перевести из статуса «{order.get_status_display()}» "
+            f"в «{Order.Status(new_status).label}»."
+        )
+    if new_status == Order.Status.CANCELLED:
+        cancel_order(order)
+    else:
+        order.status = new_status
+        order.save(update_fields=["status", "updated_at"])
     return order
 
 
