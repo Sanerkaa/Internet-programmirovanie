@@ -26,7 +26,9 @@ SECRET_KEY = 'django-insecure-ej!@yo48c+e2285^!pfg87c0k$_c2)-%2qf@)4spk(ppl-vrq7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# При разработке телефон обращается по IP компьютера, который меняется от сети к сети.
+# Только для DEBUG! На сервере здесь — настоящее доменное имя.
+ALLOWED_HOSTS = ["*"] if DEBUG else []
 
 
 # Application definition
