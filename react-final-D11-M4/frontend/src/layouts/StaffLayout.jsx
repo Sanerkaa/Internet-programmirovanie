@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import { Loading } from '../components/StateMessage.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import { useAuth } from '../context/AuthContext.js'
 
@@ -29,7 +31,10 @@ function StaffLayout() {
       </header>
       <main className="main">
         <ErrorBoundary key={location.pathname}>
-          <Outlet />
+          {/* страница грузится отдельным файлом — шапка остаётся на месте */}
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
     </div>
