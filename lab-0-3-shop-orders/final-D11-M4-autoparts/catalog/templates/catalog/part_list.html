@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name|default:"Каталог" }} — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">
+      {{ category.name|default:"Все запчасти" }}
+      {% if query %}<small class="text-muted">: поиск «{{ query }}»</small>{% endif %}
+    </h1>
+  </div>
+
+  {% if garage %}
+    <div class="mb-3">
+      <span class="text-muted me-2">Мой гараж:</span>
+      {% for car in garage %}
+        <a class="btn btn-sm btn-outline-dark mb-1"
+           href="{% querystring make=None model=car.car_model_id year=car.year page=None %}">{{ car }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="get" class="car-filter row g-2 align-items-end mb-3">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="{{ car_form.make.id_for_label }}">Марка</label>
+      {{ car_form.make }}
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1" for="{{ car_form.model.id_for_label }}">Модель</label>
+      {{ car_form.model }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1" for="{{ car_form.year.id_for_label }}">Год выпуска</label>
+      {{ car_form.year }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1" for="id_sort">Сортировка</label>
+      <select class="form-select form-select-sm" name="sort" id="id_sort">
+        {% for value, option in sort_options.items %}
+          <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ option.1 }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-sm btn-dark flex-fill" type="submit">Подобрать</button>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ request.path }}" title="Сбросить фильтр">✕</a>
+    </div>
+  </form>
+
+  <p class="text-muted small">Найдено запчастей: {{ page.paginator.count }}</p>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for part in page %}
+      <div class="col">
+        {% include "catalog/_part_card.html" %}
+      </div>
+    {% empty %}
+      <p class="text-muted">Запчастей не найдено.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="mt-4">
+      <ul class="pagination">
+        {% if page.has_previous %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}">←</a></li>
+        {% endif %}
+        {% for number in page.paginator.page_range %}
+          <li class="page-item {% if number == page.number %}active{% endif %}">
+            <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+          </li>
+        {% endfor %}
+        {% if page.has_next %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}">→</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}
